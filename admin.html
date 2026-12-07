@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KÜRÜF b2b DOMOVNIKA · Editor</title>
+<style>
+body{background:#101010;color:#eee;font:16px Arial,sans-serif;max-width:900px;margin:40px auto;padding:20px}
+input,select,textarea,button{font:inherit;padding:10px;background:#222;color:white;border:1px solid #666;border-radius:6px;box-sizing:border-box}
+input,textarea,select{width:100%}button{cursor:pointer;margin:5px}label{display:block;margin:12px 0}
+article{border-bottom:1px solid #444;padding:12px}small{color:#bbb}button.primary{background:#eee;color:#111}
+img{max-width:100px;max-height:100px;object-fit:contain}a{color:white}
+h1,h2,h3{font-family:"Arial Black",Arial,sans-serif;font-weight:900;text-transform:uppercase;letter-spacing:-.045em}
+#eventList{margin-top:20px}#eventList .event{display:grid;grid-template-columns:125px minmax(0,1fr);gap:15px;padding:18px 0;border-bottom:1px solid #333}
+#eventList .preview{width:125px;min-height:120px;display:flex;align-items:flex-start;justify-content:center;color:#aaa}
+#eventList .preview img{max-width:125px;max-height:180px;width:auto;height:auto}
+#eventList .fields{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+#eventList .field.full{grid-column:1/-1}
+#eventList .event-name{font-size:12px;color:#bbb;letter-spacing:.12em;text-transform:uppercase}
+#eventList .buttons{margin:8px 0}
+#eventList label{font-size:12px;color:#bbb}
+#status{color:#ccc;min-height:24px}
+@media(max-width:600px){body{margin:12px auto;padding:14px}#eventList .event{grid-template-columns:90px minmax(0,1fr);gap:10px}#eventList .preview{width:90px}#eventList .preview img{max-width:90px}.fields{grid-template-columns:1fr}}
+</style></head><body>
+<h1>KÜRÜF b2b DOMOVNIKA / ADMIN</h1>
+<p>Editor de prueba. Los cambios se guardan en la rama de pruebas, no en la web oficial.</p>
+<label>Token de GitHub (solo durante esta sesión)<input id="token" type="password" autocomplete="off" placeholder="github_pat_…"></label>
+<button id="load">Cargar versión de prueba</button>
+<p id="status" role="status">Cargando eventos…</p>
+<div id="editor">
+  <label>Sección<select id="section"><option value="events">Eventos</option></select></label>
+  <div id="eventList"></div>
+  <button id="add">Añadir</button>
+  <button id="save" class="primary">Guardar en rama de prueba</button>
+  <button id="preview">Vista previa local</button>
+</div>
+<div hidden>
+<input id="riderCdjTitle" value="3 × Pioneer DJ CDJs">
+<input id="riderCdjModels" value="CDJ-2000NXS2 or CDJ-3000">
+<input id="riderMixerTitle" value="1 × Pioneer DJ mixer">
+<input id="riderMixerModels" value="DJM-900 Nexus / DJM-900NXS2 / DJM-A9">
+<input id="riderAlternative" value="Alternative only if necessary: Allen &amp; Heath Xone:92 / Xone:96">
+</div>
+<script>
+const OWNER='kurufb2bdomovnika',REPO='kurufb2bdomovnika.github.io',BRANCH='draft',FILE='index.html';
+const RAW='https://raw.githubusercontent.com/'+OWNER+'/'+REPO+'/'+BRANCH+'/'+FILE;
+let pageText='',pageSha='',events=[],originalFeatureImage='';
+const $=id=>document.getElementById(id),status=t=>$('status').textContent=t;
+const api=(path,opts={})=>fetch('https://api.github.com'+path,{...opts,headers:{Authorization:'Bearer '+$('token').value.trim(),Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opts.headers||{})}});
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function isoFromLabel(label){const m=String(label||'').trim().match(/^(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})$/);if(!m)return '';const months={Jan:'01',Feb:'02',Mar:'03',Apr:'04',May:'05',Jun:'06',Jul:'07',Aug:'08',Sep:'09',Oct:'10',Nov:'11',Dec:'12'};return months[m[2]]?m[3]+'-'+months[m[2]]+'-'+m[1].padStart(2,'0'):''}
+function labelFromIso(iso){if(!iso)return '';const [y,m,d]=iso.split('-');return d+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Number(m)-1]+' '+y}
+function parsePage(){
+ const doc=new DOMParser().parseFromString(pageText,'text/html');events=[];
+ const feature=doc.querySelector('.event-feature');originalFeatureImage=feature?.querySelector('img.eventphoto')?.getAttribute('src')||'';
+ const future=feature?.querySelectorAll('.event-overlay article')||[];
+ future.forEach(a=>{const date=a.querySelector('small')?.textContent.trim()||'';const name=a.querySelector('b')?.textContent.trim()||'';const link=a.querySelector('a')?.getAttribute('href')||'';const venue=a.querySelector('.venue')?.textContent.trim()||'';const image=a.querySelector('img')?.getAttribute('src')||'';events.push({date:isoFromLabel(date),name,venue,link,image,section:'upcoming',file:null})});
+ doc.querySelectorAll('.event-list .events article').forEach(a=>{const date=a.querySelector('.event-left small')?.textContent.trim()||a.querySelector('small')?.textContent.trim()||'';const name=a.querySelector('.event-info b')?.textContent.trim()||a.querySelector('b')?.textContent.trim()||'';const venue=a.querySelector('.venue')?.textContent.trim()||'';const link=a.querySelector('.event-info a')?.getAttribute('href')||'';const image=a.querySelector('.event-left img')?.getAttribute('src')||'';events.push({date:isoFromLabel(date),name,venue,link,image,section:'past',file:null})});
+ events.sort((a,b)=>{if(a.section!==b.section)return a.section==='upcoming'?-1:1;return a.section==='upcoming'?a.date.localeCompare(b.date):b.date.localeCompare(a.date)});
+ render()
+}
+function render(){
+ $('eventList').innerHTML=events.map((e,i)=>'<div class="event" data-i="'+i+'"><div class="preview" id="preview-'+i+'">'+(e.image?'<img src="'+esc(e.image)+'" alt="Flyer">':'Sin flyer')+'</div><div><div class="event-name">'+(e.section==='upcoming'?'EXCITED FOR':'PAST EVENT')+'</div><div class="fields"><div class="field"><label>Fecha</label><input type="date" data-key="date" value="'+esc(e.date)+'"></div><div class="field"><label>Evento</label><input data-key="name" value="'+esc(e.name)+'" placeholder="Nombre del evento"></div><div class="field"><label>Club / lugar</label><input data-key="venue" value="'+esc(e.venue)+'" placeholder="Club, ciudad o festival"></div><div class="field"><label>Enlace</label><input data-key="link" value="'+esc(e.link)+'" placeholder="https://…"></div><div class="field full"><label>Flyer</label><input type="file" accept="image/*" data-key="file"><small style="color:#999">Si no seleccionas una foto nueva, se conserva la actual.</small></div></div><div class="buttons"><button class="danger" type="button" data-delete="'+i+'">Eliminar</button></div></div></div>').join('');
+ $('eventList').querySelectorAll('input[data-key]').forEach(input=>input.addEventListener('change',()=>{const i=Number(input.closest('.event').dataset.i),key=input.dataset.key;if(key==='file'){events[i].file=input.files[0]||null;if(input.files[0]){const url=URL.createObjectURL(input.files[0]);$('preview-'+i).innerHTML='<img src="'+url+'" alt="Nuevo flyer">'}}else events[i][key]=input.value;}));
+ $('eventList').querySelectorAll('[data-delete]').forEach(btn=>btn.onclick=()=>{events.splice(Number(btn.dataset.delete),1);render()});
+}
+async function load(){
+ status('Cargando lista desde la rama de prueba…');
+ try{const r=await fetch(RAW+'?t='+Date.now());if(!r.ok)throw Error('No pude leer index.html de la rama draft ('+r.status+').');pageText=await r.text();parsePage();status('Lista cargada: '+events.length+' eventos. Completa los campos que falten y sube los flyers.');}
+ catch(e){status(e.message)}
+}
+async function upload(file,date){
+ const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';const path='assets/events/'+(date||'event')+'-'+Date.now()+'.'+ext;
+ const b64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=reject;reader.readAsDataURL(file)});
+ const r=await api('/repos/'+OWNER+'/'+REPO+'/contents/'+path,{method:'PUT',body:JSON.stringify({message:'Add event flyer '+path,content:b64,branch:BRANCH})});
+ if(!r.ok)throw Error('No se pudo subir un flyer ('+r.status+'). Comprueba Contents: Read and write.');return '/'+path;
+}
+function buildEvent(e){
+ const date=labelFromIso(e.date),img=e.image?'<img src="'+esc(e.image)+'" alt="Flyer '+esc(e.name)+'">':'';
+ return e.section==='upcoming'?'<article><small>'+esc(date)+'</small><b>'+esc(e.name)+'</b>'+(e.venue?'<span class="venue">'+esc(e.venue)+'</span>':'')+(e.link?'<a href="'+esc(e.link)+'" target="_blank" rel="noopener">Event link ↗</a>':'')+(img?'<div class="event-thumb">'+img+'</div>':'')+'</article>':'<article><div class="event-left"><small>'+esc(date)+'</small>'+img+'</div><div class="event-info"><b>'+esc(e.name)+'</b>'+(e.venue?'<span class="venue">'+esc(e.venue)+'</span>':'')+(e.link?'<a href="'+esc(e.link)+'" target="_blank" rel="noopener">Event link ↗</a>':'')+'</div></article>'
+}
+function buildBlock(){
+ const upcoming=events.filter(e=>e.section==='upcoming').sort((a,b)=>a.date.localeCompare(b.date));
+ const past=events.filter(e=>e.section!=='upcoming').sort((a,b)=>b.date.localeCompare(a.date));
+ let next=pageText;
+ const featureStart=next.indexOf('<div class="event-feature">'),featureEnd=next.indexOf('</div><div class="event-list">',featureStart);
+ if(featureStart>=0&&featureEnd>=0){const feature=next.slice(featureStart,featureEnd+6);const os=feature.indexOf('<div class="event-overlay">');if(os>=0){const overlayEnd=feature.lastIndexOf('</div>');const newOverlay='<div class="event-overlay"><h3>Excited For</h3>'+upcoming.map(buildEvent).join('')+'</div>';next=next.slice(0,featureStart)+feature.slice(0,os)+newOverlay+next.slice(featureEnd)}}
+ const start=next.indexOf('<div class="event-list"><h3>Past</h3><div class="events">'),end=next.indexOf('</div></div></div></section>',start);
+ if(start<0||end<0)throw Error('No encuentro la lista Past en la página; no se ha guardado nada.');
+ const replacement='<div class="event-list"><h3>Past</h3><div class="events">'+past.map(buildEvent).join('')+'</div></div>';
+ let result=next.slice(0,start)+replacement+next.slice(end+6);
+ const rider='<section id="rider"><h2>Technical rider</h2><div class="styles"><div class="panel"><h3>3 × Pioneer DJ CDJs</h3><p>CDJ-2000NXS2 or CDJ-3000</p></div><div class="panel"><h3>1 × Pioneer DJ mixer</h3><p>DJM-900 Nexus / DJM-900NXS2 / DJM-A9</p><p>Alternative only if necessary: Allen &amp; Heath Xone:92 / Xone:96</p></div></div></section>';
+ if(result.includes('<section id="rider">')){const rs=result.indexOf('<section id="rider">'),re=result.indexOf('</section>',rs);result=result.slice(0,rs)+rider+result.slice(re+10)}
+ else result=result.replace('<section id="events">',rider+'<section id="events">');
+ return result
+}
+async function save(){
+ const token=$('token').value.trim();if(!token){status('Pega tu GitHub token para guardar en la rama de prueba.');return}
+ try{$('save').disabled=true;status('Guardando flyers y actualizando la rama draft…');
+ const head=await api('/repos/'+OWNER+'/'+REPO+'/contents/'+FILE+'?ref='+BRANCH);if(!head.ok)throw Error('No pude acceder a la rama draft ('+head.status+').');const current=await head.json();pageSha=current.sha;
+ for(const e of events){if(e.file){e.image=await upload(e.file,e.date);e.file=null}}
+ const next=buildBlock();
+ const r=await api('/repos/'+OWNER+'/'+REPO+'/contents/'+FILE,{method:'PUT',body:JSON.stringify({message:'Update duo events and flyers',content:btoa(unescape(encodeURIComponent(next))),sha:pageSha,branch:BRANCH})});
+ if(!r.ok){const j=await r.json();throw Error(j.message||'GitHub no pudo guardar los cambios.')}
+ pageText=next;render();status('¡Guardado en la rama de prueba! La web pública todavía no se ha modificado. Ya puedes abrir la vista previa local.');}
+ catch(e){status(e.message)}finally{$('save').disabled=false}
+}
+function preview(){
+ try{const next=buildBlock();const doc=next.replace('<head>','<head><base href="https://'+OWNER+'.github.io/">');const blob=new Blob([doc],{type:'text/html'});const url=URL.createObjectURL(blob);window.open(url,'_blank');status('Vista previa abierta en otra pestaña.')}
+ catch(e){status(e.message)}
+}
+$('load').onclick=load;$('add').onclick=()=>{events.push({date:'',name:'',venue:'',link:'',image:'',section:'past',file:null});render();window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})};$('save').onclick=save;$('preview').onclick=preview;load();
+</script></body></html>
