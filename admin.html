@@ -52,7 +52,7 @@ function buildBlock(){
  const past=events.filter(e=>e.section!=='upcoming').sort((a,b)=>b.date.localeCompare(a.date));
  let next=pageText;
  const featureStart=next.indexOf('<div class="event-feature">'),featureEnd=next.indexOf('</div><div class="event-list">',featureStart);
- if(featureStart>=0&&featureEnd>=0){const feature=next.slice(featureStart,featureEnd+6);const os=feature.indexOf('<div class="event-overlay">');if(os>=0){const overlayEnd=feature.lastIndexOf('</div>');const newOverlay='<div class="event-overlay"><h3>Excited For</h3>'+upcoming.map(buildEvent).join('')+'</div>';next=next.slice(0,featureStart)+feature.slice(0,os)+newOverlay+next.slice(featureEnd+6)}}
+ if(featureStart>=0&&featureEnd>=0){const feature=next.slice(featureStart,featureEnd+6);const os=feature.indexOf('<div class="event-overlay">');if(os>=0){const overlayEnd=feature.lastIndexOf('</div>');const newOverlay='<div class="event-overlay"><h3>Excited For</h3>'+upcoming.map(buildEvent).join('')+'</div>';next=next.slice(0,featureStart)+feature.slice(0,os)+newOverlay+next.slice(featureEnd)}}
  const start=next.indexOf('<div class="event-list"><h3>Past</h3><div class="events">'),end=next.indexOf('</div></div></div></section>',start);
  if(start<0||end<0)throw Error('No encuentro la lista Past en la página; no se ha guardado nada.');
  const replacement='<div class="event-list"><h3>Past</h3><div class="events">'+past.map(buildEvent).join('')+'</div></div>';
