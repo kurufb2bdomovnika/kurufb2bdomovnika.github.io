@@ -102,7 +102,7 @@ async function save(){
  catch(e){status(e.message)}finally{$('save').disabled=false}
 }
 function preview(){
- try{const next=buildBlock();const doc=next.replace('<head>','<head><base href="https://'+OWNER+'.github.io/">');const blob=new Blob([doc],{type:'text/html'});const url=URL.createObjectURL(blob);window.open(url,'_blank');status('Vista previa abierta en otra pestaña.')}
+ try{const next=buildBlock();const branchAssets="https://raw.githubusercontent.com/"+OWNER+"/"+REPO+"/"+BRANCH+"/assets/";const doc=next.replace(/src=["\']\/assets\//g,'src="' + branchAssets).replace('<head>','<head><base href="https://'+OWNER+'.github.io/">');const blob=new Blob([doc],{type:'text/html'});const url=URL.createObjectURL(blob);window.open(url,'_blank');status('Vista previa abierta en otra pestaña.')}
  catch(e){status(e.message)}
 }
 $('load').onclick=load;$('add').onclick=()=>{events.push({date:'',name:'',venue:'',link:'',image:'',section:'upcoming',file:null});render();window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})};$('save').onclick=save;$('preview').onclick=preview;load();
