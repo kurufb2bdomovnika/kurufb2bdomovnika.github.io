@@ -19,8 +19,10 @@ header{position:relative;isolation:isolate;display:block;max-width:none;width:10
 #rider .panel{border:1px solid #444;padding:35px;min-height:180px}
 #rider .panel h3{font:bold 30px Impact,'Arial Black',sans-serif;text-transform:uppercase;letter-spacing:-.02em;margin:12px 0 30px;color:#eeeae2}
 #rider .panel p{font-size:18px;line-height:1.5;color:#eeeae2;margin:0 0 18px}
-.event-thumb{margin-top:14px;max-width:180px}
-.event-thumb img{display:block;width:100%;height:auto;max-width:180px;object-fit:contain;border-radius:10px}
+/* Excited For: keep the main photo nearly full size, shifted slightly right; flyer thumbnail matches Past */
+.event-feature .eventphoto{width:96%;margin-left:auto;margin-right:0}
+.event-thumb{margin-top:14px;max-width:90px}
+.event-thumb img{display:block;width:100%;height:auto;max-width:90px;object-fit:contain;border-radius:8px}
 @media(max-width:700px){#rider .styles{grid-template-columns:1fr}#rider .panel{padding:24px}}
 /* About photo: keep the original rectangular crop with softly rounded corners */
 #about>img{display:block;width:100%;height:auto;max-height:620px;aspect-ratio:auto;object-fit:contain;border-radius:24px!important}
