@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KÜRÜF b2b DOMOVNIKA · Admin</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111;color:#eeeae2;font:15px Arial,sans-serif}main{max-width:900px;margin:0 auto;padding:36px 22px 70px}h1,h2{font-family:Impact,'Arial Black',sans-serif;text-transform:uppercase;letter-spacing:-.03em}h1{font-size:clamp(34px,7vw,62px);margin:0 0 8px}h2{font-size:27px;margin:30px 0 14px}.muted{color:#aaa;line-height:1.6}.panel{border:1px solid #444;border-radius:16px;padding:20px;margin:20px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:flex;flex-direction:column;gap:7px;margin:10px 0}label{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#bbb}input,button{font:inherit}input{width:100%;padding:12px;border:1px solid #555;border-radius:9px;background:#1b1b1b;color:#fff}input[type=file]{padding:9px}button{border:0;border-radius:9px;padding:12px 17px;background:#eeeae2;color:#111;font-weight:bold;cursor:pointer}button.secondary{background:#333;color:#eeeae2}button.danger{background:#542c2c;color:#fff}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}.event{display:grid;grid-template-columns:76px 1fr auto;gap:14px;align-items:center;border-top:1px solid #333;padding:13px 0}.event img{width:76px;height:94px;object-fit:cover;border-radius:7px;background:#222}.event small{display:block;color:#aaa;margin-bottom:5px}.event b{display:block}.status{padding:10px 12px;border-radius:8px;background:#222;color:#ddd;margin-top:12px;white-space:pre-wrap}.warning{font-size:12px;color:#aaa}.hidden{display:none}@media(max-width:600px){.grid{grid-template-columns:1fr}.event{grid-template-columns:58px 1fr}.event img{width:58px;height:76px}.event .actions{grid-column:1/-1}}
+</style></head><body><main>
+<p class="muted"><a href="/" style="color:inherit">← Volver a la web</a></p><h1>Events Admin</h1><p class="muted">Gestiona los Past Events de KÜRÜF b2b DOMOVNIKA. Al guardar, los cambios se publican directamente en la web.</p>
+<section class="panel"><h2>Conexión GitHub</h2><div class="field"><label>Fine-grained Personal Access Token</label><input id="token" type="password" autocomplete="off" placeholder="github_pat_…"></div><p class="warning">Crea un token limitado a este repositorio con Contents: Read and write. Se mantiene sólo en esta pestaña durante la sesión; no se guarda en la web.</p><div class="actions"><button id="connect">Conectar y cargar eventos</button></div><div id="status" class="status">Aún no conectado.</div></section>
+<section class="panel"><h2 id="formTitle">Añadir Past Event</h2><form id="eventForm">
+<div class="grid"><div class="field"><label>Fecha</label><input id="date" type="date" required></div><div class="field"><label>Nombre del evento / título</label><input id="title" required placeholder="Ej. Klub Kneipe – Prisma"></div></div>
+<div class="grid"><div class="field"><label>Venue / ciudad (opcional)</label><input id="venue" placeholder="Ej. Berlin"></div><div class="field"><label>Enlace del evento (opcional)</label><input id="url" type="url" placeholder="https://…"></div></div>
+<div class="field"><label>Flyer</label><input id="flyer" type="file" accept="image/*"><span class="warning">JPG, PNG o WebP. Si editas un evento y no eliges otro flyer, se conserva el actual.</span></div>
+<div class="actions"><button type="submit" id="save">Guardar y publicar</button><button type="button" class="secondary hidden" id="cancel">Cancelar edición</button></div></form></section>
+<section class="panel"><h2>Past Events publicados</h2><div id="events"><p class="muted">Conecta GitHub para cargar la lista.</p></div></section>
+</main>
+<script>
+const OWNER='kurufb2bdomovnika', REPO='kurufb2bdomovnika.github.io', BRANCH='main', FILE='index.html';
+let token='', pageText='', pageSha='', events=[], editing=-1;
+const $=id=>document.getElementById(id), status=t=>$('status').textContent=t;
+const api=(path,opts={})=>fetch('https://api.github.com'+path,{...opts,headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opts.headers||{})}});
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function parseEvents(){
+ const start=pageText.indexOf('<div class="event-list"><h3>Past</h3><div class="events">');
+ const end=pageText.indexOf('</div></div></div></section>',start);
+ if(start<0||end<0) throw Error('No encuentro el bloque Past Events; no he cambiado nada.');
+ const block=pageText.slice(start,end);
+ const re=/<article>([\s\S]*?)<\/article>/g; events=[]; let m;
+ while((m=re.exec(block))){
+  const a=m[1], date=(a.match(/<small>(.*?)<\/small>/)||[])[1]||'';
+  const title=(a.match(/<b>(.*?)<\/b>/)||[])[1]||'';
+  const img=(a.match(/<img[^>]*src="([^"]+)"/)||[])[1]||'';
+  const link=(a.match(/<a[^>]*href="([^"]+)"/)||[])[1]||'';
+  const venue=(a.match(/<span class="venue">(.*?)<\/span>/)||[])[1]||'';
+  const iso=date?new Date(date+' UTC').toISOString().slice(0,10):'';
+  events.push({date,title,venue,url:link,flyer:img,iso});
+ }
+}
+function render(){
+ $('events').innerHTML=events.map((e,i)=>'<div class="event">'+(e.flyer?'<img src="'+esc(e.flyer)+'">':'<div style="width:76px;height:94px;background:#222;border-radius:7px;display:grid;place-items:center;color:#888">No flyer</div>')+'<div><small>'+esc(e.date)+'</small><b>'+e.title+'</b>'+(e.venue?'<small>'+e.venue+'</small>':'')+(e.url?'<small><a style="color:inherit" href="'+esc(e.url)+'" target="_blank">Abrir enlace ↗</a></small>':'')+'</div><div class="actions"><button class="secondary" onclick="editEvent('+i+')">Editar</button><button class="danger" onclick="deleteEvent('+i+')">Eliminar</button></div></div>').join('')||'<p class="muted">Todavía no hay eventos.</p>';
+}
+async function connect(){
+ token=$('token').value.trim(); if(!token){status('Pega tu token para continuar.');return}
+ status('Conectando…');
+ try{const res=await api('/repos/'+OWNER+'/'+REPO+'/contents/'+FILE+'?ref='+BRANCH);if(!res.ok)throw Error('GitHub respondió '+res.status+'. Comprueba que el token tenga acceso Contents: Read and write.');const data=await res.json();pageSha=data.sha;pageText=decodeURIComponent(escape(atob(data.content.replace(/\n/g,''))));parseEvents();render();status('Conectado. '+events.length+' eventos cargados.');}
+ catch(e){status(e.message)}
+}
+function dateLabel(iso){const [y,m,d]=iso.split('-');const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return d+' '+months[Number(m)-1]+' '+y}
+function editEvent(i){const e=events[i];editing=i;$('formTitle').textContent='Editar Past Event';$('date').value=e.iso;$('title').value=e.title.replace(/&amp;/g,'&').replace(/&#39;/g,"'");$('venue').value=e.venue;$('url').value=e.url;$('cancel').classList.remove('hidden');$('save').textContent='Guardar y publicar cambios';window.scrollTo({top:0,behavior:'smooth'})}
+function resetForm(){editing=-1;$('eventForm').reset();$('formTitle').textContent='Añadir Past Event';$('save').textContent='Guardar y publicar';$('cancel').classList.add('hidden')}
+$('cancel').onclick=resetForm;
+async function uploadFlyer(file){
+ const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');const path='assets/events/'+$('date').value+'-'+Date.now()+'.'+ext;
+ const b64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=reject;reader.readAsDataURL(file)});
+ const res=await api('/repos/'+OWNER+'/'+REPO+'/contents/'+path,{method:'PUT',body:JSON.stringify({message:'Add event flyer '+path,content:b64,branch:BRANCH})});
+ if(!res.ok)throw Error('No se pudo subir el flyer ('+res.status+').');return '/'+path;
+}
+function buildBlock(){
+ const sorted=[...events].sort((a,b)=>new Date(b.iso||a.date)-new Date(a.iso||b.date));
+ return '<div class="event-list"><h3>Past</h3><div class="events">'+sorted.map(e=>'<article><div class="event-left"><small>'+esc(e.date)+'</small>'+(e.flyer?'<img src="'+esc(e.flyer)+'" alt="Flyer '+esc(e.title)+'">':'')+'</div><div class="event-info"><b>'+e.title+'</b>'+(e.venue?'<span class="venue">'+esc(e.venue)+'</span>':'')+(e.url?'<a href="'+esc(e.url)+'" target="_blank" rel="noopener">Event link ↗</a>':'')+'</div></article>').join('')+'</div></div>';
+}
+async function publish(){
+ const start=pageText.indexOf('<div class="event-list"><h3>Past</h3><div class="events">');
+ const end=pageText.indexOf('</div></div></div></section>',start);
+ if(start<0||end<0)throw Error('No encuentro el bloque de eventos en la página.');
+ const replacement=buildBlock();
+ const next=pageText.slice(0,start)+replacement+pageText.slice(end+6);
+ const res=await api('/repos/'+OWNER+'/'+REPO+'/contents/'+FILE,{method:'PUT',body:JSON.stringify({message:'Update Past Events from admin',content:btoa(unescape(encodeURIComponent(next))),sha:pageSha,branch:BRANCH})});
+ if(!res.ok){const j=await res.json();throw Error(j.message||'No se pudo publicar ('+res.status+').')}
+ const j=await res.json();pageSha=j.content.sha;pageText=next;status('¡Publicado! Los cambios ya están guardados en main.');render();resetForm();
+}
+$('connect').onclick=connect;
+$('eventForm').onsubmit=async ev=>{ev.preventDefault();if(!token||!pageSha){status('Primero conecta GitHub.');return}
+ try{$('save').disabled=true;status('Guardando…');let flyer=editing>=0?events[editing].flyer:'';const file=$('flyer').files[0];if(file)flyer=await uploadFlyer(file);
+ const iso=$('date').value;const e={iso,date:dateLabel(iso),title:esc($('title').value.trim()),venue:esc($('venue').value.trim()),url:$('url').value.trim(),flyer};
+ if(editing>=0)events[editing]=e;else events.push(e);await publish();
+ }catch(e){status(e.message)}finally{$('save').disabled=false}};
+window.editEvent=editEvent;
+window.deleteEvent=async i=>{if(!confirm('¿Eliminar este evento de la web?'))return;events.splice(i,1);try{await publish()}catch(e){status(e.message)}};
+</script></body></html>
