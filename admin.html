@@ -86,7 +86,7 @@ function buildBlock(){
  if(start<0||end<0)throw Error('No encuentro la lista Past en la página; no se ha guardado nada.');
  const replacement='<div class="event-list"><h3>Past</h3><div class="events">'+past.map(buildEvent).join('')+'</div></div>';
  let result=next.slice(0,start)+replacement+next.slice(end+6);
- const rider='<section id="rider"><h2>Technical rider</h2><div class="styles"><div class="panel"><h3>3 × Pioneer DJ CDJs</h3><p>CDJ-2000NXS2 or CDJ-3000</p></div><div class="panel"><h3>1 × Pioneer DJ mixer</h3><p>DJM-900 Nexus / DJM-900NXS2 / DJM-A9</p><p>Alternative only if necessary: Allen &amp; Heath Xone:92 / Xone:96</p></div></div></section>';
+ const rider='<section id="rider"><h2>Technical rider</h2><div class="styles"><div class="panel"><h3>3 × Pioneer DJ CDJs</h3><p>CDJ-2000NXS2 or CDJ-3000</p><p>Alternative only if necessary: We can also play on earlier Pioneer CDJ and XDJ models.</p></div><div class="panel"><h3>1 × Pioneer DJ mixer</h3><p>DJM-900 Nexus / DJM-900NXS2 / DJM-A9</p><p>Alternative only if necessary: Allen &amp; Heath Xone:92 / Xone:96</p></div></div></section>';
  if(result.includes('<section id="rider">')){const rs=result.indexOf('<section id="rider">'),re=result.indexOf('</section>',rs);result=result.slice(0,rs)+rider+result.slice(re+10)}
  else result=result.replace('<section id="events">',rider+'<section id="events">');
  return result
