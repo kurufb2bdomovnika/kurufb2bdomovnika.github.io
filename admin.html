@@ -58,7 +58,7 @@ function buildBlock(){
  const replacement='<div class="event-list"><h3>Past</h3><div class="events">'+past.map(buildEvent).join('')+'</div></div>';
  let result=next.slice(0,start)+replacement+next.slice(end+6);
  const rider='<section id="rider"><h2>Technical Rider</h2><div class="rider-grid"><article><h3>'+esc($('riderCdjTitle').value)+'</h3><p>'+esc($('riderCdjModels').value)+'</p></article><article><h3>'+esc($('riderMixerTitle').value)+'</h3><p>'+esc($('riderMixerModels').value)+'</p>'+( $('riderAlternative').value.trim()?'<p>'+esc($('riderAlternative').value)+'</p>':'')+'</article></div></section>';
- if(result.includes('<section id="rider">')) result=result.replace(/<section id="rider">[\\s\\S]*?<\\/section>/,rider);
+ if(result.includes('<section id="rider">')){const rs=result.indexOf('<section id="rider">'),re=result.indexOf('</section>',rs);result=result.slice(0,rs)+rider+result.slice(re+10)}
  else result=result.replace('<section id="events">',rider+'<section id="events">');
  return result
 }
