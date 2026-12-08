@@ -426,3 +426,28 @@ header{position:relative;isolation:isolate;display:block;max-width:none;width:10
  text-transform:uppercase!important;
 }
 </style>
+
+
+<style id="sound-sizing-match-domovnika">
+/* SoundCloud sets: mirror DOMOVNIKA's compact cover, title and link proportions */
+#sound .sets{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:24px!important;width:100%!important;max-width:none!important}
+#sound .sets article{display:flex!important;flex-direction:column!important;align-items:flex-start!important;min-width:0!important;padding:18px 0 24px!important;border-top:1px solid #444!important}
+#sound .sets article>h3{font-size:clamp(18px,3vw,23px)!important;color:#bcbcbc!important;margin:0 0 12px!important}
+#sound .sets .genre{font-size:13px!important;margin:0 0 12px!important}
+#sound .sets .item{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:6px!important;width:100%!important;min-width:0!important}
+#sound .sets .item>img{display:block!important;width:100%!important;height:auto!important;aspect-ratio:1!important;object-fit:contain!important;object-position:center!important;border-radius:8px!important;background:#151515!important}
+#sound .sets .item>div{width:100%;min-width:0}
+#sound .sets .item small{display:none!important}
+#sound .sets .item b{display:block!important;width:100%!important;font:700 13px/1.35 Arial,sans-serif!important;overflow-wrap:anywhere!important}
+#sound .sets .item p{margin:6px 0 0!important;line-height:1.2!important}
+#sound .sets .item p a{font:12px Arial,sans-serif!important;color:#bcbcbc!important;text-underline-offset:3px}
+#sound .sets .item p a:hover{color:#fff!important}
+/* YouTube: same responsive video sizing, spacing and caption scale as DOMOVNIKA */
+#youtube{display:block!important;width:100%!important;padding:18px 0 0!important;margin:0!important;border:0!important}
+#youtube .music-videos{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))!important;gap:24px!important;width:100%!important;margin:16px 0 36px!important}
+#youtube .youtube-item{min-width:0!important;width:100%!important}
+#youtube .video-label{color:#ff4040!important;font-weight:bold!important;font-size:12px!important;margin:0 0 8px!important}
+#youtube iframe{display:block!important;width:100%!important;aspect-ratio:16/9!important;border:0!important}
+#youtube .youtube-caption{font:700 1rem/1.35 Arial,sans-serif!important;margin:10px 0!important;color:#eeeae2!important;text-transform:none!important}
+@media(max-width:550px){#sound .sets{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}#sound .sets .item b{font-size:12px!important}#youtube .music-videos{grid-template-columns:1fr!important}}
+</style>
