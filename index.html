@@ -442,3 +442,11 @@ header{position:relative;isolation:isolate;display:block;max-width:none;width:10
 #events .past-heading{margin-top:32px!important}
 @media(max-width:700px){#events .dates-layout{grid-template-columns:1fr!important;gap:28px!important}#events .events-photo{width:100%!important;max-height:420px!important;object-fit:cover!important}#events #upcoming .event,#events #past .event{grid-template-columns:90px minmax(0,1fr)!important;gap:12px!important}#events #upcoming .event .flyer-thumb img,#events #past .event .flyer-thumb img{width:65px!important;height:82px!important}}
 </style>
+
+<style id="about-photo-rounded-corners-only">
+/* Only change: gently rounded corners on the About Us photo */
+#about > img {
+  border-radius: 28px !important;
+  clip-path: inset(0 round 28px) !important;
+}
+</style>
