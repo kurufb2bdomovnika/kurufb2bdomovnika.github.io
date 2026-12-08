@@ -596,3 +596,38 @@ header{position:relative;isolation:isolate;display:block;max-width:none;width:10
 }
 @media(max-width:360px){#events #upcoming,#events #past{grid-template-columns:1fr!important}}
 </style>
+
+<style id="requested-heading-spacing-photo-adjustment">
+/* Only the two section headings: identical typography */
+#events .upcoming-heading,
+#events .past-heading{
+  font-family:"Arial Black",Arial,sans-serif!important;
+  font-weight:900!important;
+  font-size:clamp(42px,6vw,80px)!important;
+  text-transform:uppercase!important;
+  letter-spacing:-.045em!important;
+  line-height:1.15!important;
+  transform:scaleX(1.16)!important;
+  transform-origin:left center!important;
+  width:86%!important;
+}
+/* Give the upcoming cards a little more breathing room below the title */
+#events .upcoming-heading{
+  margin-bottom:48px!important;
+}
+/* Slightly enlarge the existing photo without changing its alignment or position */
+#events .dates-layout > .events-photo{
+  width:108%!important;
+  max-width:none!important;
+  justify-self:end!important;
+}
+@media(max-width:550px){
+  #events .upcoming-heading,
+  #events .past-heading{
+    font-size:clamp(36px,9vw,52px)!important;
+    width:90%!important;
+  }
+  #events .upcoming-heading{margin-bottom:34px!important}
+  #events .dates-layout > .events-photo{width:108%!important}
+}
+</style>
