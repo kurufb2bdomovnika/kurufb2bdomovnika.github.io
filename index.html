@@ -565,17 +565,34 @@ header{position:relative;isolation:isolate;display:block;max-width:none;width:10
 </style>
 
 <style id="events-exact-domovnika-layout">
-#events .dates-layout{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:40px!important;align-items:center!important;width:100%!important}
-#events .events-photo{display:block!important;position:static!important;float:none!important;width:100%!important;height:auto!important;max-height:none!important;min-height:0!important;object-fit:contain!important;object-position:center!important;border-radius:0!important;clip-path:none!important;margin:0!important}
-#events .dates-copy{display:block!important;width:100%!important;min-width:0!important}
-#events .upcoming-heading,#events .past-heading{display:block!important;clear:none!important;float:none!important;width:100%!important;transform:none!important;margin:0 0 24px!important}
-#events #upcoming,#events #past{display:block!important;width:100%!important}
-#events #upcoming .event,#events #past .event{display:grid!important;grid-template-columns:125px minmax(0,1fr)!important;gap:15px!important;align-items:start!important;padding:18px 0!important;border-top:0!important;border-bottom:1px solid #333!important;min-height:0!important}
-#events #upcoming .event time,#events #past .event time{display:block!important;grid-column:1!important;grid-row:1!important;color:#aaa!important;font:16px/1.3 Arial,sans-serif!important;white-space:nowrap!important;margin:0!important}
-#events #upcoming .event .flyer-thumb,#events #past .event .flyer-thumb{display:block!important;grid-column:1!important;grid-row:2!important;margin:0!important;width:100%!important}
-#events #upcoming .event .flyer-thumb img,#events #past .event .flyer-thumb img{display:block!important;width:75px!important;height:95px!important;object-fit:contain!important;object-position:top left!important;border-radius:0!important}
-#events #upcoming .event>div:not(.event-actions),#events #past .event>div:not(.event-actions){grid-column:2!important;grid-row:1/3!important;min-width:0!important}
-#events #upcoming .event .event-actions,#events #past .event .event-actions{grid-column:2!important;grid-row:3!important}
-#events .past-heading{margin-top:32px!important}
-@media(max-width:700px){#events .dates-layout{grid-template-columns:1fr!important;gap:28px!important}#events .events-photo{width:100%!important;max-height:420px!important;object-fit:cover!important}#events #upcoming .event,#events #past .event{grid-template-columns:90px minmax(0,1fr)!important;gap:12px!important}#events #upcoming .event .flyer-thumb img,#events #past .event .flyer-thumb img{width:65px!important;height:82px!important}}
+/* Events layout copied from DOMOVNIKA: compact multi-column cards, photo on the right */
+#events .dates-layout{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,30%)!important;gap:24px!important;align-items:start!important;width:100%!important}
+#events .dates-copy{display:block!important;grid-column:1!important;grid-row:1!important;min-width:0!important;width:100%!important}
+#events .events-photo{display:block!important;grid-column:2!important;grid-row:1!important;justify-self:end!important;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;min-height:0!important;object-fit:contain!important;object-position:center!important;border-radius:0!important;clip-path:none!important;margin:8px 0 0!important;position:static!important;float:none!important}
+#events #upcoming,#events #past{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px 14px!important;width:100%!important}
+#events .event{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:4px!important;padding:12px 0!important;align-content:start!important;align-items:start!important;font-size:13px!important;line-height:1.35!important;border-bottom:1px solid #333!important;min-width:0!important}
+#events .event:has(.flyer-thumb){grid-template-columns:52px minmax(0,1fr)!important;column-gap:9px!important}
+#events .event time{display:block!important;font-size:11px!important;color:#bcbcbc!important;grid-column:1/-1!important;grid-row:1!important;white-space:nowrap!important;margin:0!important}
+#events .event strong{display:block!important;overflow-wrap:anywhere!important}
+#events .event .muted{display:block!important;font-size:11px!important;color:#bcbcbc!important}
+#events .flyer-thumb{display:block!important;grid-column:1!important;grid-row:2/4!important;width:52px!important;align-self:start!important}
+#events .flyer-thumb img{display:block!important;width:52px!important;height:70px!important;object-fit:contain!important;object-position:top left!important;border-radius:0!important}
+#events .event-actions{display:block!important;grid-column:-2/-1!important;min-width:0!important}
+#events .event-actions a{width:auto!important;height:auto!important;font-size:11px!important;gap:4px!important;text-decoration:underline!important;text-underline-offset:3px!important;color:#bcbcbc!important;white-space:nowrap!important}
+#events .past-heading{display:block!important;clear:none!important;float:none!important;position:static!important;grid-column:1/-1!important;transform:none!important;width:100%!important;margin:30px 0 24px!important}
+@media(min-width:1200px){#events .dates-layout{grid-template-columns:minmax(0,1fr) minmax(0,27%)!important}#events #past{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+@media(max-width:850px){#events .dates-layout{grid-template-columns:minmax(0,1fr) minmax(0,26%)!important;gap:16px!important}#events #upcoming,#events #past{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:550px){
+ #events .dates-layout{display:block!important}
+ #events .events-photo{display:block!important;float:right!important;width:28%!important;max-width:none!important;height:auto!important;max-height:none!important;min-height:0!important;object-fit:contain!important;object-position:center!important;margin:8px 0 12px 12px!important}
+ #events .dates-copy{display:contents!important}
+ #events #upcoming{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ #events .past-heading{clear:both!important}
+ #events #past{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px 14px!important}
+ #events .event:has(.flyer-thumb){grid-template-columns:38px minmax(0,1fr)!important;column-gap:6px!important}
+ #events .flyer-thumb,#events .flyer-thumb img{width:38px!important}
+ #events .flyer-thumb img{height:55px!important}
+ #events .event{font-size:12px!important}
+}
+@media(max-width:360px){#events #upcoming,#events #past{grid-template-columns:1fr!important}}
 </style>
