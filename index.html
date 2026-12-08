@@ -252,12 +252,12 @@ header{position:relative;isolation:isolate;display:block;max-width:none;width:10
 }
 #events #upcoming .event>div:not(.event-actions){
   grid-column:2!important;
-  grid-row:2/4!important;
+  grid-row:2!important;
   min-width:0!important;
   overflow-wrap:anywhere!important;
 }
-#events #upcoming .event>div:not(.event-actions):first-of-type{
-  grid-column:1!important;
+#events #upcoming .event:not(:has(.flyer-thumb))>div:not(.event-actions){
+  grid-column:1/-1!important;
   grid-row:2!important;
 }
 #events #upcoming .event strong{
